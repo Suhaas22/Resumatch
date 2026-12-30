@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]*
+*.sqlite3
+.env
+.env.*
+!.env.example
+venv/
+.venv/
+media/
+staticfiles/
+*.log
+node_modules/
+build/
+evaluation_results.csv
+Resume.csv
+# Vite build output
+frontend/dist/

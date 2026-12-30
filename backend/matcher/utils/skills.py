@@ -201,13 +201,32 @@ KNOWN_SKILLS = [
 ]
 
 
+# Other spellings people use for a listed skill
+ALIASES = {
+    "nodejs": ["node.js", "node js"],
+    "postgresql": ["postgres"],
+    "kubernetes": ["k8s"],
+}
+
+# "go" and "r" are also ordinary text, so require a capital letter and a list-like ending
+AMBIGUOUS = {
+    "go": r"(?<![\w+#&-])Go(?=\s*(?:[,;|/)\n]|$))",
+    "r": r"(?<![\w+#&-])R(?=\s*(?:[,;|/)\n]|$))",
+}
+
+
+def _pattern(term):
+    # \b fails after "+" or "#", so "c++" and "c#" need explicit lookarounds
+    return r"(?<![\w+#])" + re.escape(term) + r"(?![\w+#])"
+
+
 def extract_skills(text):
-    text = text.lower()
-    found_skills = []
-
+    lowered = text.lower()
+    found = set()
     for skill in KNOWN_SKILLS:
-        pattern = r'\b' + re.escape(skill) + r'\b'
-        if re.search(pattern, text):
-            found_skills.append(skill)
-
-    return list(set(found_skills))
+        if skill in AMBIGUOUS:
+            if re.search(AMBIGUOUS[skill], text):
+                found.add(skill)
+        elif any(re.search(_pattern(t), lowered) for t in [skill, *ALIASES.get(skill, [])]):
+            found.add(skill)
+    return sorted(found)

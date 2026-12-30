@@ -180,7 +180,14 @@ async function callAPI(file, jd) {
   const fd = new FormData();
   fd.append("resume", file);
   fd.append("job_description", jd);
-  const res = await fetch("https://resumatch-backend-hbfn.onrender.com/api/match/", { method: "POST", body: fd });
+  const API_URL =
+  import.meta.env.VITE_API_URL ||
+  "https://resumatch-backend-hbfn.onrender.com";
+
+  const res = await fetch(`${API_URL}/api/match/`, {
+    method: "POST",
+    body: fd,
+  });
   if (!res.ok) throw new Error(await res.text());
   return res.json();
 }

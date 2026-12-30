@@ -8,8 +8,6 @@ def get_text_similarity(resume_text, job_desc):
     vectors = tfidf.fit_transform([resume_text, job_desc])
 
     similarity = cosine_similarity(vectors[0:1], vectors[1:2])
-    print("get_text_similarity done")
-
     return similarity[0][0] * 100
 
 def get_match_score(resume_text, job_desc, resume_skills, job_skills,
@@ -24,7 +22,7 @@ def get_match_score(resume_text, job_desc, resume_skills, job_skills,
         skill_score = (len(matched) / len(job_skills)) * 100
 
     if required_exp == 0:
-        experience_score = 50  
+        experience_score = 100  # the job asks for none
     elif experience_years >= required_exp:
         experience_score = 100
     else:
@@ -32,8 +30,6 @@ def get_match_score(resume_text, job_desc, resume_skills, job_skills,
 
     final_score = (0.35 * skill_score + 0.25 * text_score + 
                     0.20 * experience_score + 0.20 * projects_score)
-
-    print("return final score done")
 
     return {
         "final_score": float(round(final_score, 2)),
