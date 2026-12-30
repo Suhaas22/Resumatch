@@ -12,18 +12,15 @@ def process_match(resume_file, job_description):
 
     # text extraction
     resume_text = extract_resume_text(resume_file)
-    print("resume extracted")
 
     # skills extraction
     resume_skills = extract_skills(resume_text)
     job_skills = extract_skills(job_description)
     required_experience = extract_required_experience(job_description)
 
-    print("skills extracted")
 
-    matched_skills = list(set(resume_skills) & set(job_skills))
-    missing_skills = list(set(job_skills) - set(resume_skills))
-    print("list of skills extracted")
+    matched_skills = sorted(set(resume_skills) & set(job_skills))
+    missing_skills = sorted(set(job_skills) - set(resume_skills))
 
     # experience and project extractions
     experience_years = extract_experience(resume_text)
@@ -32,7 +29,6 @@ def process_match(resume_file, job_description):
     projects_score = get_project_similarity_score(projects, job_description)
 
     projects_score = (0.8 * projects_score) + (0.2 * min(projects_count * 30, 100))
-    print("exp years and projects count done")
 
     # scores
     scores = get_match_score(resume_text, job_description, resume_skills, job_skills, 
@@ -40,9 +36,6 @@ def process_match(resume_file, job_description):
 
     score = scores["final_score"]
 
-    print("score calculation done")
-
-    print("Required Experience:", required_experience)
 
     # suggestions
     suggestions = []
@@ -54,7 +47,7 @@ def process_match(resume_file, job_description):
 
     if missing_skills:
         suggestions.append(
-            "Consider adding skills: " + ", ".join(missing_skills)
+            "Consider adding skills: " + ", ".join(sorted(missing_skills))
         )
 
     if scores["experience_score"] < 60:
@@ -62,15 +55,6 @@ def process_match(resume_file, job_description):
 
     if scores["projects_score"] < 60:
         suggestions.append("Include more real-world or domain-specific projects.")
-
-    print("suggestions done")
-    print(score)
-
-    print(scores)
-
-    print("Detected Projects:")
-    for p in projects:
-        print("-", p)
 
     return {
         "score": float(score),

@@ -1,4 +1,4 @@
-import fitz
+import pymupdf
 import re
 
 
@@ -7,7 +7,7 @@ def extract_resume_text(file):
 
     try:
         file_bytes = file.read()
-        pdf = fitz.open(stream=file_bytes, filetype="pdf")
+        pdf = pymupdf.open(stream=file_bytes, filetype="pdf")
         for page in pdf:
             text += page.get_text()
         return text
@@ -62,26 +62,11 @@ def extract_projects(resume_text):
 
 def extract_required_experience(text):
     text = text.lower()
+    number = r"(\d+(?:\.\d+)?)"
+    ranges = number + r"\s*(?:-|\u2013|to)\s*" + number + r"\s*\+?\s*(?:years|yrs)"
 
-    patterns = [
-        r'(\d+)\+?\s*(?:years|yrs)',                     # direct case
-        r'(\d+)\s*-\s*(\d+)\s*(?:years|yrs)',            # range case
-        r'at least\s*(\d+)\s*(?:years|yrs)',             # at least case
-        r'minimum\s*(\d+)\s*(?:years|yrs)',              # minimum case
-    ]
-
-    values = []
-
-    for pattern in patterns:
-        matches = re.findall(pattern, text)
-
-        for match in matches:
-            if isinstance(match, tuple):
-                values.append(int(match[-1]))
-            else:
-                values.append(int(match))
-
-    if values:
-        return max(values)
-
-    return 0
+    # For "3-5 years" the requirement is the lower bound
+    values = [float(low) for low, _ in re.findall(ranges, text)]
+    rest = re.sub(ranges, " ", text)
+    values += [float(v) for v in re.findall(number + r"\+?\s*(?:years|yrs)", rest)]
+    return max(values, default=0)
